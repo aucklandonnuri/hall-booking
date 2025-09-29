@@ -9,7 +9,7 @@ export default function Home() {
   const [hallId, setHallId] = useState<number | null>(null);
   const [date, setDate] = useState<string>(new Date().toISOString().slice(0, 10));
   const [bookings, setBookings] = useState<any[]>([]);
-  const [form, setForm] = useState({ title: '', desc: '', start: '10:00', end: '12:00', email: '' });
+  const [form, setForm] = useState({ title: '', desc: '', start: '10:00', end: '12:00', name: '' });
   const [msg, setMsg] = useState<string>('');
 
   // 1) 홀 목록 가져오기
@@ -34,7 +34,7 @@ export default function Home() {
       const endISO = new Date(`${date}T23:59:59`).toISOString();
       const { data, error } = await supabase
         .from('bookings')
-        .select('id,title,starts_at,ends_at')
+        .select('id,title,starts_at,ends_at,requester_name')
         .eq('hall_id', hallId)
         .gte('starts_at', startISO)
         .lte('ends_at', endISO)
@@ -56,7 +56,7 @@ export default function Home() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         hallId,
-        userEmail: form.email,
+        requesterName: form.email,
         title: form.title,
         description: form.desc,
         startsAt,
@@ -129,13 +129,13 @@ export default function Home() {
       <div style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12 }}>
         <div style={{ fontWeight: 600, marginBottom: 8 }}>예약 만들기</div>
         <input
-          placeholder="제목"
+          placeholder="제목 (예: 순예배, 일대일, 리더모임 등)"
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
           style={{ width: '100%', marginBottom: 8, padding: 8, border: '1px solid #ccc', borderRadius: 6 }}
         />
         <textarea
-          placeholder="메모"
+          placeholder="메모 (사용의 목적, 참석인원 등 세부내용)"
           value={form.desc}
           onChange={(e) => setForm({ ...form, desc: e.target.value })}
           style={{ width: '100%', marginBottom: 8, padding: 8, border: '1px solid #ccc', borderRadius: 6 }}
@@ -154,9 +154,9 @@ export default function Home() {
             style={{ padding: 8, border: '1px solid #ccc', borderRadius: 6 }}
           />
           <input
-            placeholder="이메일"
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            placeholder="신청자 이름과 연락처를 적어주세요"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
             style={{ flex: 1, padding: 8, border: '1px solid #ccc', borderRadius: 6 }}
           />
         </div>
